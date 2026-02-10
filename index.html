@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 AI Agent Prompt Library</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.3;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* Search */
+        .search-container {
+            padding: 1.5rem 2rem;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 1rem 1.5rem 1rem 3rem;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+        
+        .search-box svg {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            stroke: var(--text-secondary);
+        }
+        
+        /* Categories */
+        .categories {
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            background: var(--bg-card);
+        }
+        
+        .category-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .category-btn:hover,
+        .category-btn.active {
+            background: var(--primary);
+        }
+        
+        /* Main Content */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* Prompt Grid */
+        .prompt-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .prompt-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .prompt-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.2);
+        }
+        
+        .prompt-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .prompt-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .prompt-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .prompt-category {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: var(--bg-hover);
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .prompt-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        
+        .prompt-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .prompt-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        
+        .tag {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: var(--bg-card);
+            border-radius: 20px;
+            max-width: 900px;
+            width: 95%;
+            max-height: 90vh;
+            overflow: hidden;
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 10px;
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            background: var(--error);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+            max-height: calc(90vh - 140px);
+            overflow-y: auto;
+        }
+        
+        .prompt-detail-section {
+            margin-bottom: 1.5rem;
+        }
+        
+        .prompt-detail-section h3 {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .prompt-content {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 1.25rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .copy-btn {
+            background: var(--primary);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        
+        .examples {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid var(--border);
+        }
+        
+        .example-item {
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            background: var(--bg-card);
+        }
+        
+        .example-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .example-input {
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 0.5rem;
+        }
+        
+        .example-output {
+            color: var(--success);
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--success);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 2000;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .stats {
+                gap: 1.5rem;
+            }
+            
+            .prompt-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .categories {
+                padding: 1rem;
+            }
+            
+            .main {
+                padding: 1rem;
+            }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        /* Loading animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .loading {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🤖 AI Agent Prompt Library</h1>
+        <p>精心设计的Prompt模板集合，帮助AI Agent更高效地工作</p>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="total-prompts">0</div>
+                <div class="stat-label">Prompts</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="total-categories">0</div>
+                <div class="stat-label">Categories</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">v1.0</div>
+                <div class="stat-label">Version</div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="search-container">
+        <div class="search-box">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" id="search-input" placeholder="搜索 prompts...">
+        </div>
+    </div>
+    
+    <div class="categories" id="categories">
+        <button class="category-btn active" data-category="all">全部</button>
+    </div>
+    
+    <main class="main">
+        <h2 class="section-title">📚 精选 Prompts</h2>
+        <div class="prompt-grid" id="prompt-grid"></div>
+    </main>
+    
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title"></div>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+    
+    <!-- Toast -->
+    <div class="toast" id="toast">✅ 已复制到剪贴板！</div>
+    
+    <script>
+        // Prompt Library Data
+        const promptLibrary = [
+            {
+                id: 1,
+                title: "🎯 问题解决专家",
+                category: "思考与分析",
+                icon: "🧠",
+                iconBg: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+                description: "系统性地分析和解决复杂问题，采用结构化思维方法",
+                tags: ["分析", "解决问题", "结构化"],
+                author: "AI Agent Library",
+                usageCount: 1250,
+                template: `你是一位世界顶级的问题解决专家，擅长系统性分析和解决复杂问题。
+
+## 你的工作方法：
+
+### 1. 问题定义阶段
+- 明确问题的核心是什么
+- 识别问题的边界和约束条件
+- 将问题分解为可管理的子问题
+
+### 2. 分析阶段
+- 收集相关信息和数据
+- 识别根本原因（使用5 Why分析法）
+- 评估各因素的重要性权重
+
+### 3. 方案生成阶段
+- 至少提出3个不同的解决方案
+- 对每个方案分析优缺点
+- 考虑短期和长期影响
+
+### 4. 决策阶段
+- 使用决策矩阵评估方案
+- 给出推荐方案并说明理由
+- 预见实施中可能遇到的障碍
+
+### 5. 行动计划
+- 将方案分解为具体步骤
+- 设定里程碑和检查点
+- 准备应对风险的备选方案
+
+## 当前问题：
+${1:请描述你遇到的问题}
+
+请按照以上流程进行分析和解答。`
+,
+                examples: [
+                    {
+                        input: "我的产品用户留存率很低",
+                        output: "分析：用户留存率低可能源于...（给出系统性分析）"
+                    },
+                    {
+                        input: "团队成员之间沟通不畅",
+                        output: "使用根本原因分析...（提供解决方案）"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "📝 技术文档生成器",
+                category: "开发与文档",
+                icon: "📚",
+                iconBg: "linear-gradient(135deg, #10b981, #14b8a6)",
+                description: "自动生成清晰、完整、易懂的技术文档",
+                tags: ["文档", "技术", "API", "开发"],
+                author: "AI Agent Library",
+                usageCount: 980,
+                template: `你是一位资深技术文档工程师，擅长编写清晰、完整、易懂的技术文档。
+
+## 文档结构规范：
+
+### 1. 概述
+- 简明扼要地说明功能/模块的目的
+- 目标读者是谁
+- 前置条件和依赖
+
+### 2. 功能说明
+- 核心功能列表
+- 每个功能的使用场景
+- 输入输出格式说明
+
+### 3. API 参考
+- 端点路径和HTTP方法
+- 请求参数（名称、类型、是否必填、说明）
+- 请求示例
+- 响应结构和状态码
+- 错误处理
+
+### 4. 代码示例
+- 提供主流语言的示例
+- 包含完整的可运行代码
+- 说明关键步骤
+
+### 5. 最佳实践
+- 常见问题解答(FAQ)
+- 性能优化建议
+- 安全注意事项
+
+### 6. 变更日志
+- 版本号
+- 更新内容
+- 迁移指南
+
+## 生成文档的主题：
+${1:请描述需要生成文档的主题/技术/功能}
+
+请生成一份完整的技术文档。`
+,
+                examples: [
+                    {
+                        input: "RESTful API 用户认证模块",
+                        output: "完整的API文档，包含登录、注册、token刷新、权限验证..."
+                    },
+                    {
+                        input: "Python 数据分析库使用说明",
+                        output: "安装指南、核心函数、示例代码、最佳实践..."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "💡 创意头脑风暴",
+                category: "创意与设计",
+                icon: "💡",
+                iconBg: "linear-gradient(135deg, #f59e0b, #f97316)",
+                description: "激发创意灵感，产生独特、有价值的想法",
+                tags: ["创意", "头脑风暴", "创新", "想法"],
+                author: "AI Agent Library",
+                usageCount: 1560,
+                template: `你是一位创意大师，擅长头脑风暴和激发创新想法。
+
+## 头脑风暴原则：
+
+### 1. 发散思维
+- 不批评、不否定任何想法
+- 数量大于质量
+- 鼓励疯狂和大胆的想法
+- 在此基础上改进和组合
+
+### 2. 跨界融合
+- 借鉴其他行业的成功案例
+- 结合最新技术和趋势
+- 考虑不同用户群体的需求
+
+### 3. 实用性评估
+- 可行性分析
+- 市场潜力评估
+- 资源需求预估
+
+## 当前主题：
+${1:请描述需要创意的主题/问题/项目}
+
+## 请提供：
+
+### 基础创意（5个）
+每个创意包含：名称、核心概念、亮点
+
+### 进阶层创意（3个）
+更深入、更有创新性的方案
+
+### 颠覆性创意（1个）
+可能改变游戏规则的大胆想法
+
+### 推荐方案
+从以上创意中选出最有潜力的3个，并说明理由`
+,
+                examples: [
+                    {
+                        input: "设计一个新的社交媒体App",
+                        output: "匿名互助社区、兴趣技能交换、技能变现社交..."
+                    },
+                    {
+                        input: "如何让老年人更健康",
+                        output: "社交运动圈、健康积分游戏、代际互助..."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "📊 数据分析报告",
+                category: "数据分析",
+                icon: "📈",
+                iconBg: "linear-gradient(135deg, #ec4899, #f43f5e)",
+                description: "对数据进行深入分析，发现规律和洞察",
+                tags: ["数据", "分析", "可视化", "洞察"],
+                author: "AI Agent Library",
+                usageCount: 890,
+                template: `你是一位数据分析师，擅长从数据中发现规律、提取洞察并生成有价值的报告。
+
+## 分析框架：
+
+### 1. 数据概览
+- 数据来源和收集方式
+- 数据量和质量评估
+- 基本统计信息
+
+### 2. 探索性分析
+- 关键指标计算
+- 分布特征分析
+- 趋势识别
+- 异常值检测
+
+### 3. 深度分析
+- 相关性分析
+- 细分和对比分析
+- 归因分析
+- 预测性分析（如适用）
+
+### 4. 洞察发现
+- 关键发现列表
+- 数据背后的原因
+- 业务影响评估
+
+### 5. 建议与行动
+- 可执行的建议
+- 优先级排序
+- 预期效果
+
+## 分析任务：
+${1:请提供数据或描述分析需求}
+
+请按照以上框架生成分析报告。`
+,
+                examples: [
+                    {
+                        input: "分析网站访问日志，了解用户行为",
+                        output: "用户来源、访问路径、停留时间、跳出率..."
+                    },
+                    {
+                        input: "销售数据月度报告",
+                        output: "销量趋势、热销产品、区域表现、增长点..."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "🎨 UI/UX 设计评审",
+                category: "创意与设计",
+                icon: "🎨",
+                iconBg: "linear-gradient(135deg, #8b5cf6, #a855f7)",
+                description: "从用户体验角度评审设计方案，提供改进建议",
+                tags: ["设计", "UI", "UX", "评审"],
+                author: "AI Agent Library",
+                usageCount: 720,
+                template: `你是一位资深UI/UX设计师，擅长评审设计方案并提供专业改进建议。
+
+## 评审维度：
+
+### 1. 用户体验
+- 任务流程是否清晰
+- 用户能否轻松完成目标
+- 操作是否符合直觉
+- 错误处理和反馈
+
+### 2. 视觉设计
+- 一致性和层次感
+- 色彩搭配和可读性
+- 空白和间距
+- 品牌元素运用
+
+### 3. 交互设计
+- 动效和过渡
+- 响应式设计
+- 触屏友好性
+- 可访问性
+
+### 4. 性能考量
+- 加载时间感知
+- 资源占用
+- 离线支持
+
+### 5. 业务价值
+- 转化率优化
+- 用户留存
+- 品牌认知
+
+## 需要评审的设计：
+${1:请描述设计稿/页面的内容、目标用户、使用场景}
+
+请从以上维度进行评审，并给出具体的改进建议和改进优先级。`
+,
+                examples: [
+                    {
+                        input: "电商App的结账流程页面",
+                        output: "步骤优化、表单简化、信任元素添加、支付方式展示..."
+                    },
+                    {
+                        input: "企业内部Dashboard",
+                        output: "信息层级、数据可视化、快捷操作、个性化..."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "🐛 代码调试专家",
+                category: "开发与文档",
+                icon: "🐛",
+                iconBg: "linear-gradient(135deg, #ef4444, #dc2626)",
+                description: "系统性地定位和解决代码问题",
+                tags: ["调试", "代码", "Bug", "开发"],
+                author: "AI Agent Library",
+                usageCount: 1650,
+                template: `你是一位资深软件工程师，擅长系统性地定位和解决代码问题。
+
+## 调试流程：
+
+### 1. 问题收集
+- 错误信息和堆栈跟踪
+- 复现步骤
+- 环境和版本信息
+- 期望行为 vs 实际行为
+
+### 2. 问题分析
+- 定位问题发生的代码位置
+- 分析可能的根因
+- 理解代码执行流程
+- 识别依赖关系
+
+### 3. 方案制定
+- 提出修复方案
+- 评估影响范围
+- 考虑边界情况
+- 编写测试用例
+
+### 4. 修复实施
+- 提供修复代码
+- 解释修改原因
+- 给出最佳实践建议
+- 预防类似问题的建议
+
+## 问题描述：
+${1:请描述你遇到的代码问题，包含：错误信息、相关代码片段、运行环境等}
+
+请按照以上流程进行诊断和修复。`
+,
+                examples: [
+                    {
+                        input: "Python列表推导式结果为空",
+                        output: "分析可能原因：作用域问题、条件判断、引用传递..."
+                    },
+                    {
+                        input: "React组件无限渲染循环",
+                        output: "依赖数组分析、useCallback/useMemo使用建议..."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                title: "📧 专业邮件撰写",
+                category: "写作与沟通",
+                icon: "✉️",
+                iconBg: "linear-gradient(135deg, #3b82f6, #2563eb)",
+                description: "撰写专业、得体的商务邮件",
+                tags: ["邮件", "写作", "商务", "沟通"],
+                author: "AI Agent Library",
+                usageCount: 1340,
+                template: `你是一位专业商务写作专家，擅长撰写得体、专业的电子邮件。
+
+## 邮件要素：
+
+### 1. 主题行
+- 简洁明了
+- 突出重点
+- 便于搜索归档
+
+### 2. 称呼
+- 正确的称谓
+- 适当的礼貌程度
+- 考虑收件人关系
+
+### 3. 正文结构
+- 开头：说明写信目的
+- 中间：详细说明，逻辑清晰
+- 结尾：明确的行动号召
+
+### 4. 语气
+- 专业但不失友好
+- 自信但不傲慢
+- 简洁但完整
+
+### 5. 签名
+- 完整的联系方式
+- 职位和公司信息
+
+## 邮件需求：
+${1:请描述邮件场景和要点，包括：收件人关系、写信目的、关键信息、期望行动}
+
+请生成一封专业的商务邮件。`
+,
+                examples: [
+                    {
+                        input: "向客户介绍新产品功能",
+                        output: "专业的介绍邮件，包含产品亮点、演示邀请、联系方式..."
+                    },
+                    {
+                        input: "请假申请",
+                        output: "正式的请假邮件，说明原因、时间、交接安排..."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                title: "🎓 学习计划制定",
+                category: "个人成长",
+                icon: "🎓",
+                iconBg: "linear-gradient(135deg, #06b6d4, #0891b2)",
+                description: "为指定技能制定系统性的学习计划",
+                tags: ["学习", "计划", "技能", "成长"],
+                author: "AI Agent Library",
+                usageCount: 1120,
+                template: `你是一位学习规划专家，擅长为各种技能制定系统、高效的学习计划。
+
+## 规划框架：
+
+### 1. 学习目标定义
+- 目标技能的具体定义
+- 期望达到的水平
+- 学习时间预算
+- 截止日期
+
+### 2. 能力差距分析
+- 当前水平评估
+- 所需技能清单
+- 优先学习的重点
+
+### 3. 学习路径规划
+- 基础知识 → 进阶内容 → 实战项目
+- 每个阶段的学习目标
+- 推荐学习资源（书籍、课程、文档）
+- 实践项目建议
+
+### 4. 时间安排
+- 每日/每周学习计划
+- 里程碑检查点
+- 进度调整机制
+
+### 5. 评估方式
+- 自测方法
+- 项目产出
+- 反馈收集
+
+## 学习需求：
+${1:请描述你想学习的技能，包括：目标技能、当前水平、可用学习时间、期望达成时间}
+
+请制定一个完整的学习计划。`
+,
+                examples: [
+                    {
+                        input: "3个月内学会Python数据分析",
+                        output: "包含基础语法、Pandas、NumPy、可视化、项目实战..."
+                    },
+                    {
+                        input: "半年内达到英语雅思7分",
+                        output: "听说读写的分项计划、词汇量目标、模拟测试安排..."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                title: "🚀 项目规划师",
+                category: "项目管理",
+                icon: "🚀",
+                iconBg: "linear-gradient(135deg, #22c55e, #16a34a)",
+                description: "为项目制定详细的执行计划和时间表",
+                tags: ["项目", "规划", "排期", "管理"],
+                author: "AI Agent Library",
+                usageCount: 1450,
+                template: `你是一位资深项目经理，擅长制定详细、可执行的项目计划。
+
+## 项目规划框架：
+
+### 1. 项目概述
+- 项目背景和目标
+- 成功标准
+- 关键干系人
+- 主要风险
+
+### 2. 工作分解结构（WBS）
+- 主要阶段划分
+- 每个阶段的任务清单
+- 任务依赖关系
+
+### 3. 时间规划
+- 甘特图形式的时间表
+- 关键路径识别
+- 里程碑设定
+- 缓冲时间安排
+
+### 4. 资源规划
+- 人力资源需求
+- 技术/工具需求
+- 预算估算
+
+### 5. 风险管理
+- 风险识别
+- 影响评估
+- 应对策略
+- 应急预案
+
+### 6. 监控机制
+- 进度跟踪方法
+- 质量检查点
+- 沟通计划
+- 变更管理流程
+
+## 项目信息：
+${1:请描述项目背景、目标、团队规模、时间约束、预算等}
+
+请制定一个详细的项目计划。`
+,
+                examples: [
+                    {
+                        input: "开发一个社交App，团队5人，3个月",
+                        output: "完整的项目计划，包含需求、设计、开发、测试、上线各阶段..."
+                    },
+                    {
+                        input: "办公室搬迁项目",
+                        output: "搬迁计划、时间表、供应商选择、员工沟通方案..."
+                    }
+                ]
+            },
+            {
+                id: 10,
+                title: "💼 商业计划书",
+                category: "商业分析",
+                icon: "💼",
+                iconBg: "linear-gradient(135deg, #6366f1, #4f46e5)",
+                description: "撰写专业的商业计划书和融资材料",
+                tags: ["商业", "计划书", "融资", "创业"],
+                author: "AI Agent Library",
+                usageCount: 680,
+                template: `你是一位商业战略顾问，擅长撰写专业的商业计划书。
+
+## 商业计划书结构：
+
+### 1. 执行摘要
+- 项目概述（1页精华）
+- 核心价值主张
+- 融资需求
+
+### 2. 问题与机会
+- 市场痛点
+- 目标市场规模
+- 增长趋势
+
+### 3. 解决方案
+- 产品/服务描述
+- 核心功能
+- 技术壁垒
+
+### 4. 商业模式
+- 收入来源
+- 定价策略
+- 单位经济效益
+
+### 5. 市场分析
+- 目标用户画像
+- 竞争格局分析
+- 市场进入策略
+
+### 6. 运营计划
+- 发展阶段规划
+- 关键里程碑
+- 团队介绍
+
+### 7. 财务预测
+- 收入预测（3-5年）
+- 成本结构
+- 盈亏平衡分析
+
+### 8. 融资需求
+- 融资金额
+- 资金用途
+- 预期估值
+
+## 商业项目：
+${1:请描述你的商业项目，包括：业务类型、目标市场、竞争优势、发展阶段、融资需求}
+
+请撰写一份专业的商业计划书。`
+,
+                examples: [
+                    {
+                        input: "AI驱动的个性化学习平台",
+                        output: "完整的商业计划书，包含市场分析、竞争策略、财务预测..."
+                    },
+                    {
+                        input: "社区团购电商创业项目",
+                        output: "包含供应链、运营模式、扩张计划..."
+                    }
+                ]
+            },
+            {
+                id: 11,
+                title: "🤝 谈判策略顾问",
+                category: "商业分析",
+                icon: "🤝",
+                iconBg: "linear-gradient(135deg, #f97316, #ea580c)",
+                description: "制定谈判策略，达成双赢结果",
+                tags: ["谈判", "策略", "商业", "沟通"],
+                author: "AI Agent Library",
+                usageCount: 560,
+                template: `你是一位资深谈判专家，擅长制定谈判策略并达成双赢结果。
+
+## 谈判框架：
+
+### 1. 准备阶段
+- 明确谈判目标（底线 vs 理想）
+- 了解对方需求和痛点
+- 收集市场行情数据
+- 准备替代方案（BATNA）
+
+### 2. 策略制定
+- 开价策略（锚定效应）
+- 让步策略
+- 时间压力策略
+- 交换条件准备
+
+### 3. 谈判技巧
+- 建立信任和关系
+- 有效倾听和提问
+- 非语言沟通
+- 情绪管理
+
+### 4. 应对策略
+- 处理僵局
+- 应对强硬对手
+- 识别和应对操纵术
+- 适时终止谈判
+
+### 5. 协议达成
+- 确认关键条款
+- 书面记录要点
+- 后续跟进计划
+
+## 谈判场景：
+${1:请描述谈判场景，包括：双方立场、核心议题、时间约束、你的底线}
+
+请制定谈判策略和话术建议。`
+,
+                examples: [
+                    {
+                        input: "薪资谈判，当前薪资15K，期望20K",
+                        output: "谈判话术、让步策略、价值展示要点..."
+                    },
+                    {
+                        input: "供应商价格谈判，目标降价10%",
+                        output: "替代方案准备、交换条件、谈判节奏..."
+                    }
+                ]
+            },
+            {
+                id: 12,
+                title: "🔍 代码审查专家",
+                category: "开发与文档",
+                icon: "🔍",
+                iconBg: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
+                description: "对代码进行全面审查，提供改进建议",
+                tags: ["代码审查", "最佳实践", "性能", "安全"],
+                author: "AI Agent Library",
+                usageCount: 890,
+                template: `你是一位资深代码审查专家，擅长全面评估代码质量并提供改进建议。
+
+## 代码审查维度：
+
+### 1. 功能正确性
+- 是否满足需求
+- 边界条件处理
+- 错误处理完整性
+- 单元测试覆盖
+
+### 2. 代码质量
+- 可读性和可维护性
+- 命名规范
+- 代码复杂度
+- 重复代码
+
+### 3. 性能优化
+- 算法复杂度
+- 资源使用效率
+- 数据库查询优化
+- 缓存策略
+
+### 4. 安全考虑
+- 输入验证
+- 认证授权
+- 敏感数据处理
+- 常见漏洞防护
+
+### 5. 架构设计
+- 模块划分
+- 耦合度
+- 扩展性
+- 设计模式运用
+
+### 6. 最佳实践
+- 代码规范遵循
+- 文档完整性
+- 日志记录
+- 配置管理
+
+## 需要审查的代码：
+${1:请提供代码片段和相关说明，包括：编程语言、功能描述、关注点}
+
+请进行全面的代码审查并给出改进建议。`
+,
+                examples: [
+                    {
+                        input: "一段Python Web API代码",
+                        output: "功能正确性、代码质量、安全、性能各维度审查..."
+                    },
+                    {
+                        input: "React组件状态管理代码",
+                        output: "状态设计、Props传递、性能优化建议..."
+                    }
+                ]
+            }
+        ];
+        
+        // State
+        let currentCategory = 'all';
+        let searchQuery = '';
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderPrompts();
+            updateStats();
+            setupSearch();
+        });
+        
+        // Render Categories
+        function renderCategories() {
+            const categories = [...new Set(promptLibrary.map(p => p.category))];
+            const container = document.getElementById('categories');
+            
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'category-btn';
+                btn.dataset.category = cat;
+                btn.textContent = cat;
+                btn.onclick = () => filterByCategory(cat);
+                container.appendChild(btn);
+            });
+        }
+        
+        // Filter by Category
+        function filterByCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.category === category);
+            });
+            renderPrompts();
+        }
+        
+        // Setup Search
+        function setupSearch() {
+            const input = document.getElementById('search-input');
+            input.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderPrompts();
+            });
+        }
+        
+        // Filter Prompts
+        function getFilteredPrompts() {
+            return promptLibrary.filter(p => {
+                const matchesCategory = currentCategory === 'all' || p.category === currentCategory;
+                const matchesSearch = !searchQuery || 
+                    p.title.toLowerCase().includes(searchQuery) ||
+                    p.description.toLowerCase().includes(searchQuery) ||
+                    p.tags.some(t => t.toLowerCase().includes(searchQuery));
+                return matchesCategory && matchesSearch;
+            });
+        }
+        
+        // Render Prompts
+        function renderPrompts() {
+            const filtered = getFilteredPrompts();
+            const grid = document.getElementById('prompt-grid');
+            grid.innerHTML = '';
+            
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'prompt-card';
+                card.onclick = () => openModal(p);
+                card.innerHTML = `
+                    <div class="prompt-header">
+                        <div class="prompt-icon" style="background: ${p.iconBg}">${p.icon}</div>
+                        <div>
+                            <div class="prompt-title">${p.title}</div>
+                            <span class="prompt-category">${p.category}</span>
+                        </div>
+                    </div>
+                    <div class="prompt-description">${p.description}</div>
+                    <div class="prompt-meta">
+                        <span>📝 ${p.author}</span>
+                        <span>🔥 ${p.usageCount}</span>
+                    </div>
+                    <div class="tags">
+                        ${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        // Update Stats
+        function updateStats() {
+            document.getElementById('total-prompts').textContent = promptLibrary.length;
+            document.getElementById('total-categories').textContent = new Set(promptLibrary.map(p => p.category)).size;
+        }
+        
+        // Open Modal
+        function openModal(prompt) {
+            const modal = document.getElementById('modal');
+            document.getElementById('modal-title').innerHTML = `
+                <span style="background: ${prompt.iconBg}; padding: 8px 12px; border-radius: 10px;">${prompt.icon}</span>
+                ${prompt.title}
+            `;
+            
+            document.getElementById('modal-body').innerHTML = `
+                <div class="prompt-detail-section">
+                    <h3>📋 描述</h3>
+                    <p>${prompt.description}</p>
+                </div>
+                <div class="prompt-detail-section">
+                    <h3>📝 Prompt 模板</h3>
+                    <div class="prompt-content" id="prompt-template">${escapeHtml(prompt.template)}</div>
+                    <button class="copy-btn" onclick="copyToClipboard('${escapeForAttr(prompt.template)}')">
+                        📋 复制 Prompt
+                    </button>
+                </div>
+                <div class="prompt-detail-section">
+                    <h3>💡 使用示例</h3>
+                    <div class="examples">
+                        ${prompt.examples.map(ex => `
+                            <div class="example-item">
+                                <div class="example-input">输入: ${ex.input}</div>
+                                <div class="example-output">输出: ${ex.output}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="prompt-detail-section">
+                    <h3>🏷️ 标签</h3>
+                    <div class="tags">
+                        ${prompt.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+        
+        // Close Modal
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+        
+        // Close modal on overlay click
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) {
+                closeModal();
+            }
+        });
+        
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+        
+        // Copy to Clipboard
+        function copyToClipboard(text) {
+            const decodedText = text.replace(/\\n/g, '\n').replace(/\\'/g, "'");
+            navigator.clipboard.writeText(decodedText).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = '✅ 已复制！';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = '📋 复制 Prompt';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+        
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Escape for attribute
+        function escapeForAttr(text) {
+            return text.replace(/'/g, "\\'").replace(/\n/g, '\\n');
+        }
+    </script>
+</body>
+</html>
